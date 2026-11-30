@@ -1,48 +1,44 @@
-#define _CRT_SECURE_NO_WARNINGS
 #include "Logger.h"
 #include <chrono>
-#include <iomanip>
-#include <sstream>
+#include <format>
 
-Logger::Logger() {}
+std::ofstream Logger::logFile;
+std::string Logger::currentLogFileName = "";
+static redirect_output_wrapper wrapper(std::cerr);
 
-Logger::~Logger() {
-    close();
-}
-
-void Logger::open(const std::string& baseName) {
+void Logger::init() {
     auto now = std::chrono::system_clock::now();
-    auto time_t_now = std::chrono::system_clock::to_time_t(now);
+    currentLogFileName = std::format("{:%d_%m_%Y_%H_%M_%S}_log.txt", now);
 
-    std::tm tm_now;
-    localtime_s(&tm_now, &time_t_now);
-
-    std::ostringstream oss;
-    oss << baseName << "_"
-        << std::put_time(&tm_now, "%d_%m_%Y_%H_%M_%S")
-        << ".txt";
-
-    filename = oss.str();
-    logFile.open(filename);
-
+    logFile.open(currentLogFileName, std::ios::out);
     if (!logFile.is_open()) {
-        std::cerr << "Îøèáêà: íå óäàëîñü îòêðûòü ëîã-ôàéë " << filename << std::endl;
+        std::cerr << "Íå óäàëîñü ñîçäàòü ëîã-ôàéë!" << std::endl;
+        return;
     }
-    else {
-        std::cout << "Ëîãèðîâàíèå â ôàéë: " << filename << std::endl;
-    }
+
+    wrapper.redirect(logFile);
+
+    std::time_t t = std::chrono::system_clock::to_time_t(now);
+    char timeBuffer[26];
+    ctime_s(timeBuffer, sizeof(timeBuffer), &t);
+    logFile << "=== ËÎÃ ÇÀÏÓÙÅÍ: " << timeBuffer << "===" << std::endl;
 }
 
-void Logger::close() {
+void Logger::shutdown() {
     if (logFile.is_open()) {
+        logFile << "=== ËÎÃ ÇÀÂÅÐØÅÍ ===" << std::endl;
         logFile.close();
     }
 }
 
-std::ofstream& Logger::getStream() {
-    return logFile;
+void Logger::logAction(const std::string& action) {
+    if (logFile.is_open()) {
+        auto now = std::chrono::system_clock::now();
+        logFile << std::format("[{:%H:%M:%S}] {}\n", now, action);
+        logFile.flush();
+    }
 }
 
-bool Logger::isOpen() const {
-    return logFile.is_open();
+std::string Logger::getLogFileName() {
+    return currentLogFileName;
 }

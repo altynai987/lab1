@@ -1,76 +1,53 @@
-#include "Manager.h"
-#include "Logger.h"
-#include "Input.h"
 #include <iostream>
-#include <fstream>
-#define NOMINMAX
 #include <windows.h>
-
-class redirect_output_wrapper {
-private:
-    std::ostream& stream;
-    std::streambuf* const old_buf;
-
-public:
-    redirect_output_wrapper(std::ostream& src)
-        : old_buf(src.rdbuf()), stream(src) {
-    }
-
-    ~redirect_output_wrapper() {
-        stream.rdbuf(old_buf);
-    }
-
-    void redirect(std::ostream& dest) {
-        stream.rdbuf(dest.rdbuf());
-    }
-};
+#include "Utils.h"
+#include "Logger.h"
+#include "FileManager.h"
 
 void showMenu() {
-    std::cout << "\n===== МЕНЮ =====" << std::endl;
-    std::cout << "1. Добавить (трубу / КС)" << std::endl;
-    std::cout << "2. Просмотр всех объектов" << std::endl;
-    std::cout << "3. Редактировать / удалить / поиск" << std::endl;
-    std::cout << "4. Пакетное редактирование труб" << std::endl;
-    std::cout << "5. Сохранить" << std::endl;
-    std::cout << "6. Загрузить" << std::endl;
-    std::cout << "7. Восстановить данные из файла лога" << std::endl;
-    std::cout << "0. Выход" << std::endl;
+    std::cout << "\n МЕНЮ \n";
+    std::cout << "1. Добавить объект\n";
+    std::cout << "2. Просмотреть все объекты\n";
+    std::cout << "3. Редактировать объект\n";
+    std::cout << "4. Поиск и удаление\n";
+    std::cout << "5. Пакетное редактирование\n";
+    std::cout << "6. Соединить КС трубой\n";
+    std::cout << "7. Удалить связь\n";
+    std::cout << "8. Топологическая сортировка\n";
+    std::cout << "9. Просмотр связей\n";
+    std::cout << "10. Сохранить в файл\n";
+    std::cout << "11. Загрузить из файла\n";
+    std::cout << "12. Показать лог\n";
+    std::cout << "0. Выход\n";
+    std::cout << "Выбор: ";
 }
 
 int main() {
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
     setlocale(LC_ALL, "Russian");
+    Logger::init();
 
-    // Создаём логгер и открываем файл с уникальным именем
-    Logger logger;
-    logger.open("log");
-
-    // Перенаправляем cerr в лог-файл
-    redirect_output_wrapper cerr_out(std::cerr);
-    if (logger.isOpen()) {
-        cerr_out.redirect(logger.getStream());
-    }
-
-    Manager manager;
+    FileManager manager;
 
     while (true) {
         showMenu();
-        int choice = getInt(MENU_PROMPT, 0, 7);
-        std::cerr << "Выбран пункт меню: " << choice << std::endl;
+        int choice = GetCorrectNumber(0, 12);
 
         switch (choice) {
         case 1: manager.addObject(); break;
         case 2: manager.viewAll(); break;
-        case 3: manager.manageObjects(); break;
-        case 4: manager.batchEditPipes(); break;
-        case 5: manager.saveData(); break;
-        case 6: manager.loadData(); break;
-        case 7: manager.restoreFromLog(); break;
-        case 0:
-            std::cerr << "Программа завершена" << std::endl;
-            std::cout << "Выход" << std::endl;
-            return 0;
+        case 3: manager.editObject(); break;
+        case 4: manager.searchAndDelete(); break;
+        case 5: manager.batchEdit(); break;
+        case 6: manager.connectPipeToKS(); break;
+        case 7: manager.disconnectPipe(); break;
+        case 8: manager.topologicalSort(); break;
+        case 9: manager.viewConnections(); break;
+        case 10: manager.saveToFileMenu(); break;
+        case 11: manager.loadFromFileMenu(); break;
+        case 12: manager.showLog(); break;
+        case 0: Logger::shutdown(); return 0;
         }
     }
 }

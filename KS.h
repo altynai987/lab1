@@ -1,40 +1,43 @@
-#ifndef KS_H
-#define KS_H
-
-#include <string>
+#pragma once
 #include <iostream>
-#include <fstream>
+#include <string>
 
 class KS {
 private:
-    int id = 0;
-    std::string name = "";
-    int totalShops = 0;
-    int workingShops = 0;
-    int stationClass = 0;
+    int id;
+    std::string name;
+    int totalShops;
+    int workingShops;
+    int stationClass;
 
 public:
-    KS();
-    KS(int id);
+    KS() : id(0), totalShops(0), workingShops(0), stationClass(0) {}
 
-    int getId() const;
-    const std::string& getName() const;
-    int getTotalShops() const;
-    int getWorkingShops() const;
-    int getStationClass() const;
-    double getUnusedPercent() const;
+    KS(int id, const std::string& name, int totalShops, int workingShops, int stationClass)
+        : id(id), name(name), totalShops(totalShops), workingShops(workingShops), stationClass(stationClass) {
+    }
 
-    bool startShop();   
-    bool stopShop();    
+    int getId() const { return id; }
+    std::string getName() const { return name; }
+    int getTotalShops() const { return totalShops; }
+    int getWorkingShops() const { return workingShops; }
+    int getStationClass() const { return stationClass; }
 
-    bool save(std::ofstream& fout) const;
-    bool load(std::ifstream& fin);
+    void changeWorkingShops(int delta) {
+        int newWorking = workingShops + delta;
+        if (newWorking >= 0 && newWorking <= totalShops) {
+            workingShops = newWorking;
+        }
+    }
 
-    bool matchesName(const std::string& query) const;
-    bool matchesUnusedPercent(double minPercent) const;
+    double getUnusedPercent() const {
+        if (totalShops == 0) return 0.0;
+        return 100.0 * (totalShops - workingShops) / totalShops;
+    }
 
-    friend std::istream& operator>>(std::istream& in, KS& ks);
-    friend std::ostream& operator<<(std::ostream& out, const KS& ks);
+    void input();
+    void save(std::ostream& out) const;
+    void load(std::istream& in);
+    friend std::ostream& operator<<(std::ostream& out, const KS& k);
+
 };
-
-#endif

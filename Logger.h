@@ -1,23 +1,17 @@
-#ifndef LOGGER_H
-#define LOGGER_H
-
+#pragma once
 #include <fstream>
-#include <iostream>
 #include <string>
+#include <iostream>
+#include "Utils.h"
 
 class Logger {
 private:
-    std::ofstream logFile;
-    std::string filename;
+    static std::ofstream logFile;
+    static std::string currentLogFileName;
 
 public:
-    Logger();
-    ~Logger();
-
-    void open(const std::string& baseName);
-    void close();
-    std::ofstream& getStream();
-    bool isOpen() const;
+    static void init();
+    static void shutdown();
+    static void logAction(const std::string& action);
+    static std::string getLogFileName();
 };
-
-#endif
